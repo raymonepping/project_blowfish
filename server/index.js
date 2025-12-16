@@ -18,9 +18,11 @@ logger.debug("ENV caps", {
   BLOWFISH_DEBUG: process.env.BLOWFISH_DEBUG,
   BLOWFISH_MAX_ATTEMPTS_PER_SITE: process.env.BLOWFISH_MAX_ATTEMPTS_PER_SITE,
   BLOWFISH_MAX_GLOBAL_CONCURRENCY: process.env.BLOWFISH_MAX_GLOBAL_CONCURRENCY,
-  BLOWFISH_MAX_PER_SITE_CONCURRENCY: process.env.BLOWFISH_MAX_PER_SITE_CONCURRENCY,
-  BLOWFISH_MAX_TOTAL_RUNS_PER_REQUEST: process.env.BLOWFISH_MAX_TOTAL_RUNS_PER_REQUEST,
-  BLOWFISH_SECRET_SOURCE: process.env.BLOWFISH_SECRET_SOURCE
+  BLOWFISH_MAX_PER_SITE_CONCURRENCY:
+    process.env.BLOWFISH_MAX_PER_SITE_CONCURRENCY,
+  BLOWFISH_MAX_TOTAL_RUNS_PER_REQUEST:
+    process.env.BLOWFISH_MAX_TOTAL_RUNS_PER_REQUEST,
+  BLOWFISH_SECRET_SOURCE: process.env.BLOWFISH_SECRET_SOURCE,
 });
 
 const __filename = fileURLToPath(import.meta.url);
@@ -41,7 +43,7 @@ app.post("/api/best-offer", async (req, res) => {
     const apiKey = secrets?.minoApiKey;
     if (!apiKey) {
       return res.status(500).json({
-        error: "MINO_API_KEY is not set (env or vault)"
+        error: "MINO_API_KEY is not set (env or vault)",
       });
     }
 
@@ -101,7 +103,7 @@ app.get("/api/best-offer/stream", async (req, res) => {
             site: evt.site,
             attempt: evt.attempt,
             code: evt.code || null,
-            error: evt.error
+            error: evt.error,
           });
         }
 
@@ -112,10 +114,10 @@ app.get("/api/best-offer/stream", async (req, res) => {
         if (evt.type === "all_done") {
           logger.info("All done", {
             offers_collected: evt?.meta?.offers_collected ?? 0,
-            best_site: evt?.best_offer?.site ?? null
+            best_site: evt?.best_offer?.site ?? null,
           });
         }
-      }
+      },
     });
   } catch (e) {
     send("error", { message: String(e.message || e) });
@@ -128,6 +130,6 @@ app.get("/api/best-offer/stream", async (req, res) => {
 const port = Number(process.env.PORT ?? 3010);
 app.listen(port, () => {
   logger.info("Project Blowfish 🐡 running", {
-    url: `http://localhost:${port}`
+    url: `http://localhost:${port}`,
   });
 });

@@ -17,7 +17,9 @@ function parseMaybeJson(value) {
     try {
       return JSON.parse(cleaned);
     } catch (e) {
-      throw new Error(`Could not parse JSON from string payload. Head: ${cleaned.slice(0, 200)}`);
+      throw new Error(
+        `Could not parse JSON from string payload. Head: ${cleaned.slice(0, 200)}`,
+      );
     }
   }
 
@@ -67,7 +69,7 @@ export async function runMino({
   proxy_config = undefined, // { enabled: true, country_code: "NL" }
   timeoutMs = 180000,
   onMinoEvent,
-  signal
+  signal,
 }) {
   const controller = new AbortController();
   const t = setTimeout(() => controller.abort(), timeoutMs);
@@ -80,44 +82,43 @@ export async function runMino({
       method: "POST",
       headers: {
         "X-API-Key": apiKey,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         url,
         goal,
         browser_profile,
-        proxy_config
+        proxy_config,
       }),
-      signal: controller.signal
+      signal: controller.signal,
     });
 
     if (!res.ok || !res.body) {
-    const text = await res.text().catch(() => "");
-    const msg = `Mino HTTP ${res.status}: ${text}`;
+      const text = await res.text().catch(() => "");
+      const msg = `Mino HTTP ${res.status}: ${text}`;
 
-    // Try to parse structured error
-    try {
+      // Try to parse structured error
+      try {
         const j = JSON.parse(text);
         const m = String(j?.error?.message || "");
 
         if (res.status === 403 && /insufficient credits/i.test(m)) {
-        const err = new Error(msg);
-        err.code = "MINO_INSUFFICIENT_CREDITS";
-        throw err;
+          const err = new Error(msg);
+          err.code = "MINO_INSUFFICIENT_CREDITS";
+          throw err;
         }
 
         if (res.status === 429) {
-        const err = new Error(msg);
-        err.code = "MINO_RATE_LIMIT";
-        throw err;
+          const err = new Error(msg);
+          err.code = "MINO_RATE_LIMIT";
+          throw err;
         }
-    } catch {
+      } catch {
         // ignore JSON parse issues, keep msg
-    }
+      }
 
-    throw new Error(msg);
+      throw new Error(msg);
     }
-
 
     for await (const evt of sseEvents(res.body)) {
       if (typeof onMinoEvent === "function") onMinoEvent(evt);

@@ -1,8 +1,8 @@
 // server/logger.js
 import winston from "winston";
 
-const LOG_PRETTY = String(process.env.LOG_PRETTY || "").toLowerCase() === "true";
-
+const LOG_PRETTY =
+  String(process.env.LOG_PRETTY || "").toLowerCase() === "true";
 
 const LOG_LEVEL =
   process.env.LOG_LEVEL ||
@@ -16,11 +16,13 @@ function redact(value) {
   if (value == null) return value;
 
   if (typeof value === "string") {
-    return value
-      // Mino style keys
-      .replace(/sk-mino-[A-Za-z0-9_-]+/g, "sk-mino-REDACTED")
-      // Generic "key=..." patterns in log strings
-      .replace(/(api[_-]?key|token|secret)\s*[:=]\s*[^,\s]+/gi, "$1=REDACTED");
+    return (
+      value
+        // Mino style keys
+        .replace(/sk-mino-[A-Za-z0-9_-]+/g, "sk-mino-REDACTED")
+        // Generic "key=..." patterns in log strings
+        .replace(/(api[_-]?key|token|secret)\s*[:=]\s*[^,\s]+/gi, "$1=REDACTED")
+    );
   }
 
   if (Array.isArray(value)) return value.map(redact);
@@ -45,20 +47,20 @@ const baseFormat = winston.format.combine(
 
     const safeMeta = redact(meta);
     const metaStr =
-    safeMeta && Object.keys(safeMeta).length
+      safeMeta && Object.keys(safeMeta).length
         ? LOG_PRETTY
-        ? `\n${JSON.stringify(safeMeta, null, 2)}`
-        : ` ${JSON.stringify(safeMeta)}`
+          ? `\n${JSON.stringify(safeMeta, null, 2)}`
+          : ` ${JSON.stringify(safeMeta)}`
         : "";
 
     return `${timestamp} [${level.toUpperCase()}] [${APP_NAME}] ${message}${metaStr}`;
-  })
+  }),
 );
 
 export const logger = winston.createLogger({
   level: LOG_LEVEL,
   transports: [new winston.transports.Console({ format: baseFormat })],
-  exitOnError: false
+  exitOnError: false,
 });
 
 // Graceful shutdown

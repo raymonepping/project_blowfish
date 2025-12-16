@@ -45,7 +45,7 @@ Open the top 5 results that are books (ignore toys, LEGO, gifts).
 For each book, open the product detail page and extract title, url, ISBN-13 (or ISBN-10), price (EUR),
 shipping cost if shown or detect free shipping, format, language, availability, condition.
 ${OFFER_SCHEMA_HINT}
-Return site as "bruna.nl".`
+Return site as "bruna.nl".`,
   },
   {
     site: "amazon.nl",
@@ -59,7 +59,7 @@ On each product detail page extract title, url, ISBN-13/ISBN-10 (Product details
 price in EUR, shipping (detect "GRATIS bezorging" as free; else extract amount; else unknown),
 format, language, availability, condition (prefer new).
 ${OFFER_SCHEMA_HINT}
-Return site as "amazon.nl".`
+Return site as "amazon.nl".`,
   },
   {
     site: "amazon.com",
@@ -71,7 +71,7 @@ Open the top 5 results that best match the title.
 Extract title, url, ISBN-13/ISBN-10, price (EUR if shown; else set price_eur null and include shown currency in notes),
 shipping if shown (else unknown), format, language, availability, condition.
 ${OFFER_SCHEMA_HINT}
-Return site as "amazon.com".`
+Return site as "amazon.com".`,
   },
   {
     site: "bol.com",
@@ -83,7 +83,7 @@ Open the top 5 results that are books (exclude non-book items and English titles
 For each book, open the product page and extract title, url, ISBN-13/ISBN-10, price EUR,
 shipping/free shipping if stated, format, language, availability, condition.
 ${OFFER_SCHEMA_HINT}
-Return site as "bol.com".`
+Return site as "bol.com".`,
   },
   {
     site: "deslegte.com",
@@ -95,7 +95,7 @@ Open the top 5 results that are books.
 On each product page extract title, url, ISBN-13/ISBN-10, price EUR,
 shipping/free shipping if shown, condition, format, language, availability.
 ${OFFER_SCHEMA_HINT}
-Return site as "deslegte.com".`
+Return site as "deslegte.com".`,
   },
   {
     site: "dekler.nl",
@@ -106,8 +106,8 @@ Try to find a site search or product catalog for: "${q}".
 If product pages exist, open up to 5 matching books and extract all fields.
 If there is no searchable catalog or product pricing, return offers: [] and explain in notes.
 ${OFFER_SCHEMA_HINT}
-Return site as "dekler.nl".`
-  }
+Return site as "dekler.nl".`,
+  },
 ];
 
 function coerceMoney(v) {
@@ -121,7 +121,8 @@ function coerceMoney(v) {
   s = s.replace(/,-$/, "");
 
   // If both dot and comma exist: dot is thousands, comma is decimal
-  if (s.includes(".") && s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  if (s.includes(".") && s.includes(","))
+    s = s.replace(/\./g, "").replace(",", ".");
   else if (s.includes(",")) s = s.replace(",", ".");
 
   const n = Number(s);
@@ -130,7 +131,9 @@ function coerceMoney(v) {
 
 function normalizeIsbn(v) {
   if (!v) return null;
-  const s = String(v).replace(/[^0-9Xx]/g, "").toUpperCase();
+  const s = String(v)
+    .replace(/[^0-9Xx]/g, "")
+    .toUpperCase();
   if (s.length === 13) return s;
   return null;
 }
@@ -144,7 +147,9 @@ function toCanonicalOffer(siteName, raw) {
     raw?.book ??
     null;
 
-  const price = coerceMoney(raw?.price_eur ?? raw?.price ?? raw?.amount ?? null);
+  const price = coerceMoney(
+    raw?.price_eur ?? raw?.price ?? raw?.amount ?? null,
+  );
 
   const shippingRaw = raw?.shipping_eur ?? raw?.shipping ?? null;
   const shipping = coerceMoney(shippingRaw);
@@ -168,26 +173,37 @@ function toCanonicalOffer(siteName, raw) {
     format: raw?.format ?? "unknown",
     language: raw?.language ?? "unknown",
     availability: raw?.availability ?? "unknown",
-    notes: raw?.notes ?? null
+    notes: raw?.notes ?? null,
   };
 }
 
 function extractCanonicalOffers(siteName, json) {
   // Preferred shape
-  if (Array.isArray(json?.offers)) return json.offers.map((x) => toCanonicalOffer(siteName, x));
+  if (Array.isArray(json?.offers))
+    return json.offers.map((x) => toCanonicalOffer(siteName, x));
 
   // Common alternative (your examples)
-  if (Array.isArray(json?.result)) return json.result.map((x) => toCanonicalOffer(siteName, x));
+  if (Array.isArray(json?.result))
+    return json.result.map((x) => toCanonicalOffer(siteName, x));
 
   // Sometimes a single object is returned
   if (json && typeof json === "object") {
     // If it's like { result: { ... } }
-    if (json.result && typeof json.result === "object" && !Array.isArray(json.result)) {
+    if (
+      json.result &&
+      typeof json.result === "object" &&
+      !Array.isArray(json.result)
+    ) {
       return [toCanonicalOffer(siteName, json.result)];
     }
 
     // If it's like { book_name, price } or { name, price }
-    if ("price" in json || "price_eur" in json || "book_name" in json || "name" in json) {
+    if (
+      "price" in json ||
+      "price_eur" in json ||
+      "book_name" in json ||
+      "name" in json
+    ) {
       return [toCanonicalOffer(siteName, json)];
     }
   }
@@ -197,7 +213,8 @@ function extractCanonicalOffers(siteName, json) {
 
 function createLimiter(maxConcurrent) {
   const n = Number(maxConcurrent);
-  if (!Number.isFinite(n) || n < 1) throw new Error(`Invalid limiter concurrency: ${maxConcurrent}`);
+  if (!Number.isFinite(n) || n < 1)
+    throw new Error(`Invalid limiter concurrency: ${maxConcurrent}`);
 
   let active = 0;
   const queue = [];
@@ -251,7 +268,8 @@ function computeEffectiveTotal(o) {
     return { total: o.total_eur, basis: "listed_total" };
   }
 
-  const shippingKnown = o.shipping_status === "known" || o.shipping_status === "free";
+  const shippingKnown =
+    o.shipping_status === "known" || o.shipping_status === "free";
   const shipping = typeof o.shipping_eur === "number" ? o.shipping_eur : null;
 
   if (price != null && shippingKnown && shipping != null) {
@@ -271,12 +289,14 @@ function normalizeOffer(siteName, o) {
     site: siteName,
     ...o,
     total_eur_effective: eff.total,
-    total_effective_basis: eff.basis
+    total_effective_basis: eff.basis,
   };
 }
 
 function isPreferred(o) {
-  return o.language === "nl" && o.condition === "new" && o.format === "paperback";
+  return (
+    o.language === "nl" && o.condition === "new" && o.format === "paperback"
+  );
 }
 
 function pickBestOffer(allOffers, query) {
@@ -304,7 +324,9 @@ function pickBestOffer(allOffers, query) {
       os.sort((a, b) => a.total_eur_effective - b.total_eur_effective);
       return { isbn13, best: os[0] };
     });
-    groups.sort((a, b) => a.best.total_eur_effective - b.best.total_eur_effective);
+    groups.sort(
+      (a, b) => a.best.total_eur_effective - b.best.total_eur_effective,
+    );
 
     const best = groups[0].best;
     return {
@@ -313,7 +335,7 @@ function pickBestOffer(allOffers, query) {
       shipping_notice:
         best.total_effective_basis === "price_only"
           ? "Shipping not found on page, ranked by item price only."
-          : null
+          : null,
     };
   }
 
@@ -332,28 +354,66 @@ function pickBestOffer(allOffers, query) {
     shipping_notice:
       best.total_effective_basis === "price_only"
         ? "Shipping not found on page, ranked by item price only."
-        : null
+        : null,
   };
 }
 
 function aggressionProfile(level) {
   const n = Number(level);
 
-  if (n <= 0) return { label: "slow", attempts_per_site: 2, global_max: 10, per_site_max: 2 };
-  if (n <= 25) return { label: "steady", attempts_per_site: 5, global_max: 25, per_site_max: 5 };
-  if (n <= 50) return { label: "fast", attempts_per_site: 10, global_max: 50, per_site_max: 10 };
-  if (n <= 75) return { label: "spicy", attempts_per_site: 50, global_max: 150, per_site_max: 50 };
-  return { label: "aggressive", attempts_per_site: 100, global_max: 300, per_site_max: 100 };
+  if (n <= 0)
+    return {
+      label: "slow",
+      attempts_per_site: 2,
+      global_max: 10,
+      per_site_max: 2,
+    };
+  if (n <= 25)
+    return {
+      label: "steady",
+      attempts_per_site: 5,
+      global_max: 25,
+      per_site_max: 5,
+    };
+  if (n <= 50)
+    return {
+      label: "fast",
+      attempts_per_site: 10,
+      global_max: 50,
+      per_site_max: 10,
+    };
+  if (n <= 75)
+    return {
+      label: "spicy",
+      attempts_per_site: 50,
+      global_max: 150,
+      per_site_max: 50,
+    };
+  return {
+    label: "aggressive",
+    attempts_per_site: 100,
+    global_max: 300,
+    per_site_max: 100,
+  };
 }
 
 // Hard caps, always enforced server-side
 function clampProfile(p, siteCount) {
-  const maxAttempts = Number(process.env.BLOWFISH_MAX_ATTEMPTS_PER_SITE ?? "10");
+  const maxAttempts = Number(
+    process.env.BLOWFISH_MAX_ATTEMPTS_PER_SITE ?? "10",
+  );
   const maxGlobal = Number(process.env.BLOWFISH_MAX_GLOBAL_CONCURRENCY ?? "50");
-  const maxPerSite = Number(process.env.BLOWFISH_MAX_PER_SITE_CONCURRENCY ?? "5");
-  const maxTotalRuns = Number(process.env.BLOWFISH_MAX_TOTAL_RUNS_PER_REQUEST ?? "60");
+  const maxPerSite = Number(
+    process.env.BLOWFISH_MAX_PER_SITE_CONCURRENCY ?? "5",
+  );
+  const maxTotalRuns = Number(
+    process.env.BLOWFISH_MAX_TOTAL_RUNS_PER_REQUEST ?? "60",
+  );
 
-  const attemptsWanted = Math.max(1, Math.min(p.attempts_per_site, maxAttempts));
+  const attemptsWanted = Math.max(
+    1,
+    Math.min(p.attempts_per_site, maxAttempts),
+  );
   const globalMax = Math.max(1, Math.min(p.global_max, maxGlobal));
   const perSiteMax = Math.max(1, Math.min(p.per_site_max, maxPerSite));
 
@@ -376,12 +436,21 @@ function clampProfile(p, siteCount) {
       max_attempts_per_site: maxAttempts,
       max_global_concurrency: maxGlobal,
       max_per_site_concurrency: maxPerSite,
-      max_total_runs_per_request: maxTotalRuns
-    }
+      max_total_runs_per_request: maxTotalRuns,
+    },
   };
 }
 
-async function runSiteWithAttempts({ apiKey, site, query, profile, globalLimit, siteLimit, onEvent, shared }) {
+async function runSiteWithAttempts({
+  apiKey,
+  site,
+  query,
+  profile,
+  globalLimit,
+  siteLimit,
+  onEvent,
+  shared,
+}) {
   const attempts = profile.attempts_per_site;
 
   let found = false;
@@ -391,7 +460,8 @@ async function runSiteWithAttempts({ apiKey, site, query, profile, globalLimit, 
   const controllers = new Map(); // attemptNo -> AbortController
 
   const emit = (type, data) => {
-    if (typeof onEvent === "function") onEvent({ type, ts: Date.now(), site: site.site, ...data });
+    if (typeof onEvent === "function")
+      onEvent({ type, ts: Date.now(), site: site.site, ...data });
   };
 
   emit("site_start", { attempts_requested: attempts });
@@ -408,7 +478,6 @@ async function runSiteWithAttempts({ apiKey, site, query, profile, globalLimit, 
 
     try {
       const json = await runMino({
-
         apiKey,
         url: site.url,
         goal: site.goal(query),
@@ -417,24 +486,37 @@ async function runSiteWithAttempts({ apiKey, site, query, profile, globalLimit, 
         signal: ac.signal,
         onMinoEvent: (evt) => {
           if (evt?.type === "PROGRESS") {
-            emit("attempt_progress", { attempt: attemptNo, purpose: evt.purpose || "…" });
+            emit("attempt_progress", {
+              attempt: attemptNo,
+              purpose: evt.purpose || "…",
+            });
           }
           if (evt?.type === "STREAMING_URL") {
-            emit("attempt_streaming_url", { attempt: attemptNo, streamingUrl: evt.streamingUrl || null });
+            emit("attempt_streaming_url", {
+              attempt: attemptNo,
+              streamingUrl: evt.streamingUrl || null,
+            });
           }
-        }
+        },
       });
 
-    // ✅ Debug after we have json
-    const DEBUG = String(process.env.BLOWFISH_DEBUG || "").toLowerCase() === "true";
-    if (DEBUG) {
-        const keys = json && typeof json === "object" ? Object.keys(json).slice(0, 20) : [];
+      // ✅ Debug after we have json
+      const DEBUG =
+        String(process.env.BLOWFISH_DEBUG || "").toLowerCase() === "true";
+      if (DEBUG) {
+        const keys =
+          json && typeof json === "object"
+            ? Object.keys(json).slice(0, 20)
+            : [];
         const sample = (() => {
-        try { return JSON.stringify(json).slice(0, 300); }
-        catch { return String(json).slice(0, 300); }
+          try {
+            return JSON.stringify(json).slice(0, 300);
+          } catch {
+            return String(json).slice(0, 300);
+          }
         })();
         emit("attempt_debug", { attempt: attemptNo, keys, sample });
-    }      
+      }
 
       const offers = extractCanonicalOffers(site.site, json);
       emit("attempt_done", { attempt: attemptNo, offers_found: offers.length });
@@ -453,29 +535,34 @@ async function runSiteWithAttempts({ apiKey, site, query, profile, globalLimit, 
       }
 
       return { attempt: attemptNo, offers };
-        } catch (e) {
-        const msg = String(e?.message || e);
-        const isAbort = e?.name === "AbortError" || msg.toLowerCase().includes("aborted");
+    } catch (e) {
+      const msg = String(e?.message || e);
+      const isAbort =
+        e?.name === "AbortError" || msg.toLowerCase().includes("aborted");
 
-        if (isAbort) {
-            emit("attempt_canceled", { attempt: attemptNo });
-            return { canceled: true, attempt: attemptNo };
+      if (isAbort) {
+        emit("attempt_canceled", { attempt: attemptNo });
+        return { canceled: true, attempt: attemptNo };
+      }
+
+      // Fail fast if Mino says we are out of credits
+      if (e?.code === "MINO_INSUFFICIENT_CREDITS") {
+        if (shared && !shared.stop) {
+          shared.stop = true;
+          shared.reason = "MINO_INSUFFICIENT_CREDITS";
+          emit("fatal", { reason: shared.reason, message: msg });
         }
-
-        // Fail fast if Mino says we are out of credits
-        if (e?.code === "MINO_INSUFFICIENT_CREDITS") {
-            if (shared && !shared.stop) {
-            shared.stop = true;
-            shared.reason = "MINO_INSUFFICIENT_CREDITS";
-            emit("fatal", { reason: shared.reason, message: msg });
-            }
-            emit("attempt_error", { attempt: attemptNo, error: msg, code: e.code });
-            return { attempt: attemptNo, error: true };
-        }
-
-        emit("attempt_error", { attempt: attemptNo, error: msg, code: e?.code || null });
+        emit("attempt_error", { attempt: attemptNo, error: msg, code: e.code });
         return { attempt: attemptNo, error: true };
-        }
+      }
+
+      emit("attempt_error", {
+        attempt: attemptNo,
+        error: msg,
+        code: e?.code || null,
+      });
+      return { attempt: attemptNo, error: true };
+    }
   };
 
   const tasks = Array.from({ length: attempts }).map((_, i) => {
@@ -485,16 +572,21 @@ async function runSiteWithAttempts({ apiKey, site, query, profile, globalLimit, 
 
   await Promise.allSettled(tasks);
 
-  const normalized = (foundOffers || []).map((o) => normalizeOffer(site.site, o));
-  emit("site_done", { attempt_winner: foundAttempt, offers_returned: normalized.length });
+  const normalized = (foundOffers || []).map((o) =>
+    normalizeOffer(site.site, o),
+  );
+  emit("site_done", {
+    attempt_winner: foundAttempt,
+    offers_returned: normalized.length,
+  });
 
   return {
     offers: normalized,
     meta: {
       attempts_requested: attempts,
       attempt_winner: foundAttempt,
-      offers_returned: normalized.length
-    }
+      offers_returned: normalized.length,
+    },
   };
 }
 
@@ -502,41 +594,42 @@ export async function bestOffer({ apiKey, query, aggression, onEvent }) {
   const profile = clampProfile(aggressionProfile(aggression), sites.length);
 
   const emit = (type, data) => {
-    if (typeof onEvent === "function") onEvent({ type, ts: Date.now(), ...data });
+    if (typeof onEvent === "function")
+      onEvent({ type, ts: Date.now(), ...data });
   };
 
   emit("profile", profile);
 
   const shared = { stop: false, reason: null };
 
-
   const globalLimit = createLimiter(profile.global_max);
   const siteLimiters = new Map();
   const limitForSite = (siteName) => {
-    if (!siteLimiters.has(siteName)) siteLimiters.set(siteName, createLimiter(profile.per_site_max));
+    if (!siteLimiters.has(siteName))
+      siteLimiters.set(siteName, createLimiter(profile.per_site_max));
     return siteLimiters.get(siteName);
   };
 
-    const sitesToRun = sites.slice(0, profile.sites_to_use);
-    const sitesSkipped = sites.slice(profile.sites_to_use).map((s) => s.site);
+  const sitesToRun = sites.slice(0, profile.sites_to_use);
+  const sitesSkipped = sites.slice(profile.sites_to_use).map((s) => s.site);
 
-    for (const s of sitesSkipped) {
+  for (const s of sitesSkipped) {
     emit("site_skipped", { site: s, reason: "budget_total_runs" });
-    }
+  }
 
-    const results = await Promise.allSettled(
+  const results = await Promise.allSettled(
     sitesToRun.map((s) =>
-        runSiteWithAttempts({
+      runSiteWithAttempts({
         apiKey,
         site: s,
         query,
         profile,
         globalLimit,
         siteLimit: limitForSite(s.site),
-        onEvent
-        })
-    )
-    );
+        onEvent,
+      }),
+    ),
+  );
 
   const allOffers = [];
   const errors = [];
@@ -563,8 +656,8 @@ export async function bestOffer({ apiKey, query, aggression, onEvent }) {
       sites_requested: sitesToRun.map((s) => s.site),
       sites_skipped: sitesSkipped.length ? sitesSkipped : null,
       offers_collected: allOffers.length,
-      errors: errors.length ? errors : null
-    }
+      errors: errors.length ? errors : null,
+    },
   };
 
   emit("all_done", output);
