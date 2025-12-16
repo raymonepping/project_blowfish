@@ -10,6 +10,8 @@ import { logger } from "./logger.js";
 import { resolveBlowfishSecrets } from "./vault.js";
 import { bestOffer } from "./blowfish.js";
 
+import { replayDemoSse } from "./demo.js";
+
 // Resolve secrets once at startup (env by default, or Vault if switched)
 const secrets = await resolveBlowfishSecrets({ logger });
 
@@ -83,6 +85,19 @@ app.get("/api/best-offer/stream", async (req, res) => {
     res.write(`event: ${event}\n`);
     res.write(`data: ${JSON.stringify(data)}\n\n`);
   };
+
+  const DEMO =
+    String(req.query.demo || "").toLowerCase() === "true" ||
+    String(process.env.BLOWFISH_DEMO || "").toLowerCase() === "true";
+
+  if (DEMO) {
+    logger.info("Running demo replay (no Mino credits used)", { query });
+    await replayDemoSse({ send, query });
+    clearInterval(ping);
+    res.end();
+    return;
+  }
+
 
   const ping = setInterval(() => {
     res.write(`: ping ${Date.now()}\n\n`);
