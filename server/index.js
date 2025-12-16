@@ -98,7 +98,6 @@ app.get("/api/best-offer/stream", async (req, res) => {
     return;
   }
 
-
   const ping = setInterval(() => {
     res.write(`: ping ${Date.now()}\n\n`);
   }, 15000);
