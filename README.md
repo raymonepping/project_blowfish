@@ -1,9 +1,16 @@
-# project_blowfish
+# Project Blowfish 🐡 (v1.0)
 
-Automation scripts and utilities for shell-based workflows.
+Single-query, multi-site book price finder using Mino (tinyfish.ai), with:
+- HTML UI
+- Aggression slider
+- Live progress streaming via SSE
+- Best offer only (ISBN-first, title fallback)
+- Hard server-side caps (safe by default)
 
-> This project was scaffolded automatically using `generate_project.sh`.
+## Prereqs
+- Node.js 18+ (or 20+ recommended)
+- A Mino API key
 
-## License
-
-[GPLv3](LICENSE)
+## Install
+```bash
+npm install

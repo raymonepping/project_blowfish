@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Project Blowfish 🐡</title>
+  <style>
+    :root{
+      --bg0:#06151c;
+      --bg1:#062a33;
+      --bg2:#0a3f4a;
+      --glass: rgba(10, 26, 34, 0.70);
+      --glass2: rgba(9, 22, 29, 0.78);
+      --stroke: rgba(255,255,255,0.10);
+      --stroke2: rgba(255,255,255,0.14);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.70);
+      --muted2: rgba(255,255,255,0.55);
+      --shadow: 0 20px 60px rgba(0,0,0,0.40);
+      --shadow2: 0 10px 30px rgba(0,0,0,0.30);
+      --radius: 28px;
+      --radius2: 18px;
+      --pill: rgba(255,255,255,0.10);
+      --pill2: rgba(255,255,255,0.14);
+      --accent: rgba(123, 235, 255, 0.22);
+      --good: rgba(110, 255, 182, 0.18);
+      --warn: rgba(255, 209, 102, 0.18);
+      --bad: rgba(255, 107, 107, 0.18);
+      --link: rgba(171, 235, 255, 0.95);
+      --btn: rgba(140, 240, 255, 0.18);
+      --btn2: rgba(140, 240, 255, 0.26);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 700px at 50% -10%, rgba(255,255,255,0.15), transparent 55%),
+                  radial-gradient(900px 600px at 20% 20%, rgba(50, 255, 220, 0.10), transparent 55%),
+                  radial-gradient(900px 600px at 80% 35%, rgba(0, 180, 255, 0.10), transparent 55%),
+                  linear-gradient(180deg, var(--bg2), var(--bg0));
+      overflow-x: hidden;
+    }
+
+    /* “painted ocean” vibe using layered gradients */
+    body::before{
+      content:"";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(900px 500px at 15% 30%, rgba(0, 255, 220, 0.10), transparent 60%),
+        radial-gradient(900px 600px at 85% 20%, rgba(255, 210, 120, 0.10), transparent 60%),
+        radial-gradient(700px 500px at 60% 75%, rgba(0, 170, 255, 0.10), transparent 60%);
+      filter: blur(0px);
+      pointer-events: none;
+      opacity: 0.95;
+    }
+
+    .wrap{
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 18px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      padding: 8px 0 18px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      font-size: 22px;
+      text-shadow: 0 2px 18px rgba(0,0,0,0.25);
+    }
+
+    .badges{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: var(--pill);
+      box-shadow: var(--shadow2);
+      font-size: 12px;
+      color: var(--muted);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      white-space: nowrap;
+    }
+
+    .pill strong{ color: var(--text); font-weight: 700; }
+
+    .pill.vault{
+      background: rgba(255, 236, 173, 0.10);
+      border-color: rgba(255, 236, 173, 0.22);
+      color: rgba(255, 244, 214, 0.88);
+    }
+
+    .pill.env{
+      background: rgba(171, 235, 255, 0.10);
+      border-color: rgba(171, 235, 255, 0.22);
+      color: rgba(205, 245, 255, 0.90);
+    }
+
+    .hero{
+      margin-top: 8px;
+      padding: 36px 22px 26px;
+      border-radius: var(--radius);
+      border: 1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after{
+      content:"";
+      position:absolute;
+      inset:-120px -120px auto auto;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 220, 160, 0.18), transparent 60%);
+      transform: rotate(12deg);
+      pointer-events:none;
+    }
+
+    .hero h1{
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.15;
+      text-align: center;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.25);
+    }
+
+    .hero p{
+      margin: 10px 0 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .searchbar{
+      margin: 18px auto 0;
+      max-width: 900px;
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      padding: 14px 14px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.20);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .searchbar .icon{
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      display:grid;
+      place-items:center;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+      color: rgba(255,255,255,0.80);
+      flex: 0 0 auto;
+    }
+
+    input[type="text"]{
+      flex: 1;
+      min-width: 220px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    input[type="text"]::placeholder{ color: rgba(255,255,255,0.55); }
+
+    button{
+      border: 1px solid rgba(171,235,255,0.22);
+      background: linear-gradient(180deg, var(--btn2), var(--btn));
+      color: rgba(225, 250, 255, 0.95);
+      padding: 12px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      box-shadow: var(--shadow2);
+      transition: transform 0.08s ease, opacity 0.08s ease;
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      user-select:none;
+    }
+
+    button:active{ transform: translateY(1px); }
+    button[disabled]{ opacity: 0.55; cursor:not-allowed; }
+
+    .controls{
+      margin: 16px auto 0;
+      max-width: 900px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .slider{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="range"]{ width: 200px; }
+
+    .mini{
+      color: var(--muted2);
+      font-size: 12px;
+      text-align:center;
+      max-width: 900px;
+      margin: 10px auto 0;
+    }
+
+    .grid{
+      margin-top: 22px;
+      display:grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+      .hero h1{ font-size: 28px; }
+    }
+
+    .card{
+      border-radius: var(--radius);
+      border: 1px solid var(--stroke);
+      background: var(--glass);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .cardHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .cardHead h2{
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+      color: rgba(255,255,255,0.88);
+      display:flex;
+      align-items:center;
+      gap: 10px;
+    }
+
+    .cardBody{
+      padding: 16px 18px 18px;
+    }
+
+    .muted{ color: var(--muted); }
+
+    table{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td{
+      padding: 10px 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      vertical-align: top;
+      color: rgba(255,255,255,0.80);
+    }
+    th{
+      color: rgba(255,255,255,0.65);
+      font-weight: 700;
+      text-align:left;
+      position: sticky;
+      top: 0;
+      background: var(--glass2);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 2;
+    }
+
+    .statusTag{
+      display:inline-flex;
+      align-items:center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,0.07);
+      color: rgba(255,255,255,0.80);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .statusTag.good{ background: var(--good); border-color: rgba(110,255,182,0.25); }
+    .statusTag.warn{ background: var(--warn); border-color: rgba(255,209,102,0.25); }
+    .statusTag.bad{ background: var(--bad); border-color: rgba(255,107,107,0.25); }
+
+    a{ color: var(--link); text-decoration: none; }
+    a:hover{ text-decoration: underline; }
+
+    .bestTitle{
+      font-weight: 800;
+      font-size: 16px;
+      margin: 0 0 8px;
+    }
+
+    .kv{
+      display:grid;
+      grid-template-columns: 130px 1fr;
+      gap: 8px 12px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.80);
+      margin-top: 10px;
+    }
+
+    .kv div:nth-child(odd){
+      color: rgba(255,255,255,0.60);
+    }
+
+    details{
+      margin-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 12px;
+    }
+
+    summary{
+      cursor: pointer;
+      color: rgba(255,255,255,0.78);
+      font-weight: 700;
+    }
+
+    pre{
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: var(--radius2);
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.25);
+      color: rgba(255,255,255,0.78);
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12px;
+      max-height: 280px;
+      overflow: auto;
+    }
+
+    .spinner{
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: rgba(255,255,255,0.90);
+      display:inline-block;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">Project Blowfish 🐡</div>
+      <div class="badges">
+        <span id="secretsBadge" class="pill env">Secrets: <strong>env</strong></span>
+        <span class="pill vault">🔐 Secured by HashiCorp Vault</span>
+      </div>
+    </div>
+
+    <section class="hero">
+      <h1>Find the best book offer</h1>
+      <p>We fan out across multiple sites, normalize offers, and pick the best match.</p>
+
+      <div class="searchbar">
+        <div class="icon">🔎</div>
+        <input id="query" type="text" value="Harry Potter - Steen der Wijzen" />
+        <button id="run"><span id="runIcon">▶</span> <span id="runText">Run</span></button>
+      </div>
+
+      <div class="controls">
+        <div class="slider">
+          <strong style="color: rgba(255,255,255,0.82);">Aggression</strong>
+          <input id="aggr" type="range" min="0" max="100" step="25" value="0" list="ticks" />
+          <datalist id="ticks">
+            <option value="0" label="slow"></option>
+            <option value="25" label="steady"></option>
+            <option value="50" label="fast"></option>
+            <option value="75" label="spicy"></option>
+            <option value="100" label="aggressive"></option>
+          </datalist>
+          <span id="aggrLabel" class="statusTag">slow</span>
+        </div>
+
+        <div id="capsLine" class="muted">Caps will appear here after profile event.</div>
+      </div>
+
+      <div id="profile" class="mini"></div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="cardHead">
+          <h2>🧭 Live progress</h2>
+          <span id="progressState" class="statusTag">Standing by</span>
+        </div>
+        <div class="cardBody" style="padding-top: 0;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 130px;">Site</th>
+                <th style="width: 160px;">Status</th>
+                <th style="width: 80px;">Attempt</th>
+                <th>Last progress</th>
+                <th style="width: 70px; text-align:right;">Watch</th>
+              </tr>
+            </thead>
+            <tbody id="progressBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardHead">
+          <h2>🏷️ Best offer</h2>
+          <span id="statusTag" class="statusTag">Idle</span>
+        </div>
+        <div class="cardBody">
+          <div id="status" class="muted">Idle.</div>
+          <div id="best" style="margin-top: 12px;"></div>
+
+          <details>
+            <summary>Raw JSON</summary>
+            <pre id="raw"></pre>
+          </details>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+  const queryEl = document.getElementById("query");
+  const runEl = document.getElementById("run");
+  const runIcon = document.getElementById("runIcon");
+  const runText = document.getElementById("runText");
+
+  const aggrEl = document.getElementById("aggr");
+  const aggrLabelEl = document.getElementById("aggrLabel");
+  const profileEl = document.getElementById("profile");
+
+  const capsLineEl = document.getElementById("capsLine");
+  const statusEl = document.getElementById("status");
+  const statusTagEl = document.getElementById("statusTag");
+  const bestEl = document.getElementById("best");
+  const rawEl = document.getElementById("raw");
+
+  const progressStateEl = document.getElementById("progressState");
+  const progressBody = document.getElementById("progressBody");
+
+  const secretsBadgeEl = document.getElementById("secretsBadge");
+
+  async function loadMeta() {
+    try {
+      const r = await fetch("/api/meta", { cache: "no-store" });
+      const j = await r.json();
+      const src = (j && j.secret_source) ? String(j.secret_source) : "env";
+      setSecretsBadge(src);
+    } catch {
+      setSecretsBadge("env");
+    }
+  }
+
+  function setSecretsBadge(src) {
+    const s = String(src || "env").toLowerCase();
+    secretsBadgeEl.classList.remove("env");
+    secretsBadgeEl.classList.remove("vault");
+    secretsBadgeEl.classList.add(s === "vault" ? "vault" : "env");
+    secretsBadgeEl.innerHTML = `Secrets: <strong>${s === "vault" ? "vault" : "env"}</strong>`;
+  }
+
+  loadMeta();
+
+  function profileFromAggression(v) {
+    const n = Number(v);
+    if (n <= 0) return { label: "slow", attempts: 2, global: 10, perSite: 2 };
+    if (n <= 25) return { label: "steady", attempts: 5, global: 25, perSite: 5 };
+    if (n <= 50) return { label: "fast", attempts: 10, global: 50, perSite: 10 };
+    if (n <= 75) return { label: "spicy", attempts: 50, global: 150, perSite: 50 };
+    return { label: "aggressive", attempts: 100, global: 300, perSite: 100 };
+  }
+
+  function refreshProfile() {
+    const p = profileFromAggression(aggrEl.value);
+    aggrLabelEl.textContent = p.label;
+    profileEl.textContent = `Slider target: attempts/site ${p.attempts}, global cap ${p.global}, per-site cap ${p.perSite}. Server enforces hard caps.`;
+  }
+
+  aggrEl.addEventListener("input", refreshProfile);
+  refreshProfile();
+
+  function setStatus(tagText, kind) {
+    statusTagEl.textContent = tagText;
+    statusTagEl.classList.remove("good","warn","bad");
+    if (kind) statusTagEl.classList.add(kind);
+  }
+
+  function setProgressState(tagText, kind) {
+    progressStateEl.textContent = tagText;
+    progressStateEl.classList.remove("good","warn","bad");
+    if (kind) progressStateEl.classList.add(kind);
+  }
+
+  function renderBest(best) {
+    if (!best) return "<div class='muted'>No offer found.</div>";
+
+    const shippingNote = best.shipping_notice ? `<div class="muted" style="margin-top:10px;">⚠️ ${best.shipping_notice}</div>` : "";
+
+    return `
+      <div class="bestTitle">${escapeHtml(best.title || "Unknown title")}</div>
+
+      <div class="kv">
+        <div>Site</div>
+        <div><strong>${escapeHtml(best.site || "unknown")}</strong></div>
+
+        <div>Price</div>
+        <div>€${best.price_eur ?? "?"} (shipping: ${escapeHtml(best.shipping_status || "unknown")} ${best.shipping_eur ?? ""})</div>
+
+        <div>Effective total</div>
+        <div><strong>€${best.total_eur_effective ?? "?"}</strong></div>
+
+        <div>ISBN-13</div>
+        <div><strong>${escapeHtml(best.isbn13 ?? "n/a")}</strong></div>
+
+        <div>Link</div>
+        <div><a href="${best.url}" target="_blank" rel="noreferrer">Open offer</a></div>
+      </div>
+
+      ${shippingNote}
+    `;
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  const siteState = new Map();
+
+  function statusKindFromText(t) {
+    const s = String(t || "").toLowerCase();
+    if (s.includes("error") || s.includes("fatal")) return "bad";
+    if (s.includes("found") || s.includes("done (") && !s.includes("(0)")) return "good";
+    if (s.includes("running") || s.includes("starting") || s.includes("queued")) return "warn";
+    return "";
+  }
+
+  function ensureRow(site) {
+    if (siteState.has(site)) return;
+    siteState.set(site, { status: "queued", attempt: "-", progress: "", watchUrl: "" });
+
+    const tr = document.createElement("tr");
+    tr.dataset.site = site;
+    tr.innerHTML = `
+      <td>${escapeHtml(site)}</td>
+      <td class="st"></td>
+      <td class="at"></td>
+      <td class="pr"></td>
+      <td class="wa" style="text-align:right;"></td>
+    `;
+    progressBody.appendChild(tr);
+    paintRow(site);
+  }
+
+  function paintRow(site) {
+    const st = siteState.get(site);
+    const tr = progressBody.querySelector(`tr[data-site="${CSS.escape(site)}"]`);
+    if (!tr) return;
+
+    const kind = statusKindFromText(st.status);
+
+    tr.querySelector(".st").innerHTML = `<span class="statusTag ${kind}">${escapeHtml(st.status)}</span>`;
+    tr.querySelector(".at").textContent = st.attempt;
+    tr.querySelector(".pr").textContent = st.progress;
+
+    const wa = tr.querySelector(".wa");
+    wa.innerHTML = st.watchUrl
+      ? `<a href="${st.watchUrl}" target="_blank" rel="noreferrer">watch</a>`
+      : "";
+  }
+
+  function setSite(site, patch) {
+    ensureRow(site);
+    Object.assign(siteState.get(site), patch);
+    paintRow(site);
+  }
+
+  function setRunningUi(running) {
+    runEl.disabled = running;
+    if (running) {
+      runIcon.innerHTML = `<span class="spinner"></span>`;
+      runText.textContent = "Running";
+    } else {
+      runIcon.textContent = "▶";
+      runText.textContent = "Run";
+    }
+  }
+
+  runEl.addEventListener("click", async () => {
+    const query = queryEl.value.trim();
+    const aggression = Number(aggrEl.value);
+
+    bestEl.innerHTML = "";
+    rawEl.textContent = "";
+    statusEl.textContent = "Streaming progress…";
+    setStatus("Running", "warn");
+    setProgressState("Running", "warn");
+    progressBody.innerHTML = "";
+    siteState.clear();
+    setRunningUi(true);
+
+    const url = `/api/best-offer/stream?query=${encodeURIComponent(query)}&aggression=${encodeURIComponent(aggression)}`;
+    const es = new EventSource(url);
+
+    const close = () => { try { es.close(); } catch {} };
+
+    es.addEventListener("profile", (e) => {
+      const p = JSON.parse(e.data);
+      const caps = p.hard_caps
+        ? `Caps: attempts/site <= ${p.hard_caps.max_attempts_per_site}, global <= ${p.hard_caps.max_global_concurrency}, per-site <= ${p.hard_caps.max_per_site_concurrency}, total runs/request <= ${p.hard_caps.max_total_runs_per_request}.`
+        : "";
+      capsLineEl.textContent = caps || "Caps not available.";
+      statusEl.textContent = `Running: ${p.label}. Using attempts/site ${p.attempts_per_site}, global cap ${p.global_max}, per-site cap ${p.per_site_max}.`;
+    });
+
+    es.addEventListener("site_start", (e) => {
+      const d = JSON.parse(e.data);
+      setSite(d.site, { status: "starting", attempt: "-", progress: "" });
+    });
+
+    es.addEventListener("attempt_start", (e) => {
+      const d = JSON.parse(e.data);
+      setSite(d.site, { status: "running", attempt: String(d.attempt), progress: "" });
+    });
+
+    es.addEventListener("attempt_progress", (e) => {
+      const d = JSON.parse(e.data);
+      setSite(d.site, { status: "running", attempt: String(d.attempt), progress: d.purpose || "" });
+    });
+
+    es.addEventListener("attempt_streaming_url", (e) => {
+      const d = JSON.parse(e.data);
+      if (d.streamingUrl) setSite(d.site, { watchUrl: d.streamingUrl });
+    });
+
+    es.addEventListener("attempt_debug", (e) => {
+      const d = JSON.parse(e.data);
+      setSite(d.site, { progress: `keys=${(d.keys || []).join(", ")} sample=${(d.sample || "").slice(0, 220)}` });
+    });
+
+    es.addEventListener("attempt_error", (e) => {
+      const d = JSON.parse(e.data);
+      setSite(d.site, {
+        status: "attempt_error",
+        attempt: String(d.attempt ?? "-"),
+        progress: (d.error || "unknown error").slice(0, 220)
+      });
+    });
+
+    es.addEventListener("attempt_done", (e) => {
+      const d = JSON.parse(e.data);
+      setSite(d.site, {
+        status: `attempt_done (${d.offers_found ?? 0})`,
+        attempt: String(d.attempt ?? "-")
+      });
+    });
+
+    es.addEventListener("site_found", (e) => {
+      const d = JSON.parse(e.data);
+      setSite(d.site, { status: `found (${d.offers_found})`, attempt: String(d.attempt), progress: "" });
+    });
+
+    es.addEventListener("site_done", (e) => {
+      const d = JSON.parse(e.data);
+      setSite(d.site, { status: `done (${d.offers_returned})`, attempt: String(d.attempt_winner ?? "-") });
+    });
+
+    es.addEventListener("site_error", (e) => {
+      const d = JSON.parse(e.data);
+      setSite(d.site, { status: "error", progress: d.error || "error", attempt: "-" });
+    });
+
+    es.addEventListener("site_skipped", (e) => {
+      const d = JSON.parse(e.data);
+      setSite(d.site, { status: "skipped", attempt: "-", progress: d.reason || "" });
+    });
+
+    es.addEventListener("fatal", (e) => {
+      const d = JSON.parse(e.data);
+      statusEl.textContent = `Stopped: ${d.reason}. ${d.message || ""}`;
+      setStatus("Stopped", "bad");
+      setProgressState("Stopped", "bad");
+      setRunningUi(false);
+      close();
+    });
+
+    es.addEventListener("all_done", (e) => {
+      const data = JSON.parse(e.data);
+      const collected = data?.meta?.offers_collected ?? 0;
+
+      statusEl.textContent = `Done. Offers collected: ${collected}.`;
+      bestEl.innerHTML = renderBest(data.best_offer);
+      rawEl.textContent = JSON.stringify(data, null, 2);
+
+      setStatus("Done", collected > 0 ? "good" : "");
+      setProgressState("Done", collected > 0 ? "good" : "");
+
+      setRunningUi(false);
+      close();
+    });
+
+    es.addEventListener("error", () => {
+      statusEl.textContent = "Stream error (server closed or network issue).";
+      setStatus("Error", "bad");
+      setProgressState("Error", "bad");
+      setRunningUi(false);
+      close();
+    });
+  });
+</script>
+</body>
+</html>
